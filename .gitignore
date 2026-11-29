@@ -1,0 +1,114 @@
+# -----------------------------------------------------------------------------
+# Python
+# -----------------------------------------------------------------------------
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+**/.venv/
+venv/
+ENV/
+env/
+**/venv/
+
+# Test / tool caches
+.pytest_cache/
+**/.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# -----------------------------------------------------------------------------
+# Node / frontend
+# -----------------------------------------------------------------------------
+node_modules/
+**/node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+build/
+.cache/
+*.tsbuildinfo
+.vite/
+
+# -----------------------------------------------------------------------------
+# Heavy executables and archives (keep the main Git tree lightweight)
+# -----------------------------------------------------------------------------
+*.exe
+*.dll
+*.so
+*.dylib
+*.bin
+EXE/
+*.spec
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.msi
+*.dmg
+*.iso
+
+# -----------------------------------------------------------------------------
+# Secrets, local databases, logs, temporary output
+# -----------------------------------------------------------------------------
+.env
+**/.env
+*.env
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.tmp
+*.temp
+*.bak
+*.bak.*
+*.partial
+temp/
+tmp/
+
+# -----------------------------------------------------------------------------
+# Editors and OS files
+# -----------------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

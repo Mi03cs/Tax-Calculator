@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tax-Calculator — Live Calculator & Code Explorer</title>
+<meta name="description" content="Try Pakistan tax calculations, browse the public frontend source, and see how to request access to the protected backend." />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css" id="hlDark" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github.min.css" id="hlLight" disabled />
+<style>
+  :root{
+    --bg:#06161d; --surface:#0d2932; --surface2:#10333d; --surface3:#0a212a;
+    --text:#e8f5f3; --muted:#93b2b5; --faint:#6f9296;
+    --teal:#4fd1c5; --teal-dark:#0f766e; --teal-soft:#123c42;
+    --gold:#f0be60; --gold-soft:#3b301b;
+    --border:#1d4a54; --border-soft:#163942;
+    --shadow:0 14px 36px rgba(0,0,0,.32);
+    --code-bg:#06151b; --code-text:#d7ece9;
+    --ok:#5ee0b0; --warn:#ffb27a; --err:#ff8a8a;
+    --radius:18px;
+  }
+  html[data-theme="light"]{
+    --bg:#f2f7f7; --surface:#ffffff; --surface2:#ecf4f3; --surface3:#f7fbfa;
+    --text:#122a30; --muted:#547177; --faint:#728d92;
+    --teal:#0f766e; --teal-dark:#0b5f59; --teal-soft:#d9efec;
+    --gold:#a8761f; --gold-soft:#fbf0da;
+    --border:#cedfdd; --border-soft:#e0ebe9;
+    --shadow:0 12px 30px rgba(9,50,58,.10);
+    --code-bg:#f5f9f8; --code-text:#17343a;
+    --ok:#087f60; --warn:#a35a12; --err:#b42318;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;
+    line-height:1.55; font-size:15px;
+    background-image:radial-gradient(900px 420px at 88% -8%,rgba(79,209,197,.10),transparent 70%);
+  }
+  a{color:var(--teal); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1220px; margin:0 auto; padding:0 22px}
+  .topbar{border-bottom:1px solid var(--border-soft); background:linear-gradient(180deg,rgba(9,36,44,.75),transparent); backdrop-filter:blur(8px)}
+  .topbar-inner{display:flex; align-items:center; justify-content:space-between; height:62px}
+  .brand{display:flex; align-items:center; gap:11px; font-weight:700; color:var(--text)}
+  .brand-mark{width:34px; height:34px; border-radius:11px; display:grid; place-items:center; font-size:13px; font-weight:800; color:#05232a; background:linear-gradient(135deg,var(--teal),var(--gold))}
+  .brand span{letter-spacing:.2px}
+  .icon-btn{border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:11px; padding:8px 12px; cursor:pointer; font-size:13px; font-weight:600}
+  .icon-btn:hover{border-color:var(--teal)}
+  .hero{padding-top:28px}
+  .banner{width:100%; height:auto; display:block; border-radius:20px; border:1px solid var(--border); box-shadow:var(--shadow)}
+  .hero-body{display:flex; justify-content:space-between; align-items:flex-end; gap:26px; flex-wrap:wrap; margin:24px 2px 6px}
+  .eyebrow{margin:0 0 6px; color:var(--teal); font-weight:700; letter-spacing:2.4px; font-size:11px}
+  h1{margin:0; font-size:34px; line-height:1.2}
+  .lede{margin:8px 0 0; color:var(--muted); max-width:620px}
+  .quick-actions{display:flex; gap:10px; flex-wrap:wrap}
+  .btn{display:inline-flex; align-items:center; gap:8px; border-radius:11px; padding:10px 15px; font-size:13px; font-weight:700; cursor:pointer; border:1px solid transparent; transition:transform .12s ease,border-color .12s ease}
+  .btn:hover{transform:translateY(-1px); text-decoration:none}
+  .btn-primary{background:var(--teal); color:#062228}
+  .btn-ghost{background:var(--surface); color:var(--text); border-color:var(--border)}
+  .btn-gold{background:var(--gold); color:#241a05}
+  .tabs{display:flex; gap:6px; overflow-x:auto; margin-top:26px; border-bottom:1px solid var(--border-soft); padding-bottom:0; scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{white-space:nowrap; background:none; border:0; border-bottom:3px solid transparent; color:var(--muted); padding:13px 15px; font-size:14px; font-weight:700; cursor:pointer}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--teal); border-bottom-color:var(--teal)}
+  main{padding:26px 0 60px}
+  .panel{display:none}
+  .panel.active{display:block; animation:fade .2s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(5px)}to{opacity:1; transform:none}}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
+  .card-head{padding:15px 20px; border-bottom:1px solid var(--border-soft); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+  .card-title{margin:0; font-size:16px; font-weight:750}
+  .card-sub{color:var(--faint); font-size:12px}
+  .card-body{padding:20px}
+  .grid-2{display:grid; grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr); gap:20px}
+  @media(max-width:900px){.grid-2{grid-template-columns:1fr}}
+  .markdown h1,.markdown h2,.markdown h3{line-height:1.3}
+  .markdown h1{font-size:26px; margin:0 0 12px}
+  .markdown h2{font-size:20px; margin:28px 0 10px; padding-bottom:7px; border-bottom:1px solid var(--border-soft)}
+  .markdown h3{font-size:16px; margin:20px 0 8px}
+  .markdown p{margin:10px 0; color:var(--muted)}
+  .markdown ul,.markdown ol{padding-left:22px; color:var(--muted)}
+  .markdown li{margin:5px 0}
+  .markdown code{background:var(--surface2); border:1px solid var(--border-soft); border-radius:6px; padding:1px 6px; font-family:Consolas,"Courier New",monospace; font-size:12.5px; color:var(--text)}
+  .markdown pre{background:var(--code-bg); color:var(--code-text); padding:15px; border-radius:12px; overflow:auto; border:1px solid var(--border)}
+  .markdown pre code{background:none; border:0; padding:0; color:inherit}
+  .markdown table{border-collapse:collapse; width:100%; margin:14px 0; font-size:13px}
+  .markdown th,.markdown td{border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top}
+  .markdown th{background:var(--surface2)}
+  .markdown img{max-width:100%; border-radius:12px; border:1px solid var(--border)}
+  .markdown blockquote{margin:14px 0; padding:8px 14px; border-left:3px solid var(--gold); color:var(--muted); background:var(--surface2)}
+  .markdown a{color:var(--teal)}
+  .fact{display:flex; gap:12px; padding:13px 0; border-bottom:1px solid var(--border-soft)}
+  .fact:last-child{border-bottom:0}
+  .fact-icon{width:36px; height:36px; flex:none; border-radius:10px; display:grid; place-items:center; background:var(--teal-soft); color:var(--teal); font-weight:800}
+  .fact b{display:block; font-size:13.5px}
+  .fact small{color:var(--faint); font-size:12px}
+  .tag{display:inline-block; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:700; background:var(--teal-soft); color:var(--teal); margin:2px 4px 2px 0}
+  .tag.gold{background:var(--gold-soft); color:var(--gold)}
+  .subtabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px}
+  .subtab{border:1px solid var(--border); background:var(--surface2); color:var(--muted); border-radius:10px; padding:8px 13px; font-weight:700; font-size:13px; cursor:pointer}
+  .subtab.active{background:var(--teal); border-color:var(--teal); color:#062228}
+  .calcform{display:none}
+  .calcform.active{display:block}
+  .form-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px}
+  label.field{display:block; font-size:12.5px; font-weight:700; color:var(--muted)}
+  label.field input,label.field select{display:block; width:100%; margin-top:6px; padding:10px 11px; border-radius:10px; border:1px solid var(--border); background:var(--surface3); color:var(--text); font-size:14px; font-family:inherit}
+  label.field input:focus,label.field select:focus{outline:2px solid var(--teal-soft); border-color:var(--teal)}
+  .check-row{display:flex; gap:18px; flex-wrap:wrap; margin:15px 0}
+  .check-row label{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer}
+  .check-row input{width:17px; height:17px; accent-color:var(--teal)}
+  .form-actions{display:flex; align-items:center; gap:14px; margin-top:16px; flex-wrap:wrap}
+  .error{color:var(--err); font-size:13px; font-weight:600}
+  .result{margin-top:20px; border-top:1px dashed var(--border); padding-top:18px}
+  .result-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px}
+  .metric{background:var(--surface2); border:1px solid var(--border-soft); border-radius:13px; padding:13px}
+  .metric span{display:block; font-size:11px; text-transform:uppercase; letter-spacing:.7px; color:var(--faint); font-weight:700}
+  .metric strong{display:block; font-size:18px; margin-top:5px; color:var(--text)}
+  .metric.hl strong{color:var(--teal)}
+  .breakdown{margin-top:15px; width:100%; border-collapse:collapse; font-size:12.5px}
+  .breakdown th,.breakdown td{border-bottom:1px solid var(--border-soft); padding:8px; text-align:left}
+  .breakdown th{color:var(--faint); font-size:11px; text-transform:uppercase; letter-spacing:.5px}
+  .explorer-layout{display:grid; grid-template-columns:minmax(250px,330px) minmax(0,1fr); gap:18px; align-items:start}
+  @media(max-width:900px){.explorer-layout{grid-template-columns:1fr}}
+  .search-wrap{padding:14px; border-bottom:1px solid var(--border-soft)}
+  .search-wrap input{width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--surface3); color:var(--text); font-size:13px; font-family:inherit}
+  .tree{padding:9px 8px 16px; max-height:600px; overflow:auto; font-size:13px}
+  .tree details{margin:1px 0}
+  .tree summary{cursor:pointer; list-style:none; padding:6px 8px; border-radius:8px; color:var(--text); font-weight:650; display:flex; align-items:center; gap:8px}
+  .tree summary::-webkit-details-marker{display:none}
+  .tree summary:hover{background:var(--surface2)}
+  .caret{color:var(--faint); font-size:10px; width:10px; transition:transform .15s}
+  details[open]>.caret{transform:rotate(90deg)}
+  .tree-children{margin-left:15px; border-left:1px solid var(--border-soft); padding-left:6px}
+  .file-btn{display:flex; align-items:center; gap:8px; width:100%; text-align:left; border:0; background:none; color:var(--muted); padding:6px 8px; border-radius:8px; cursor:pointer; font-size:12.5px; font-family:inherit}
+  .file-btn:hover{background:var(--surface2); color:var(--text)}
+  .file-btn.selected{background:var(--teal-soft); color:var(--teal); font-weight:700}
+  .file-btn .ext{margin-left:auto; font-size:10px; color:var(--faint)}
+  .viewer-head{padding:13px 16px; border-bottom:1px solid var(--border-soft); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+  .crumb{font-size:12.5px; color:var(--muted); font-family:Consolas,monospace; overflow-wrap:anywhere}
+  .viewer-body{min-height:420px; max-height:640px; overflow:auto; background:var(--code-bg); color:var(--code-text); padding:14px 0}
+  .viewer-body .markdown{padding:6px 22px 22px; color:var(--code-text)}
+  .viewer-body .markdown p,.viewer-body .markdown li{color:var(--code-text)}
+  .viewer-body .markdown code{background:rgba(127,127,127,.15); border-color:transparent; color:inherit}
+  .viewer-body .markdown th,.viewer-body .markdown td{border-color:var(--border); color:inherit}
+  .viewer-body .markdown h2{border-bottom-color:var(--border)}
+  .code-line{display:flex; min-height:20px; font-family:Consolas,"Courier New",monospace; font-size:12.5px; line-height:20px}
+  .code-line:hover{background:rgba(127,127,127,.09)}
+  .ln{flex:none; width:52px; padding-right:14px; text-align:right; color:var(--faint); user-select:none; border-right:1px solid var(--border-soft); margin-right:14px}
+  .lc{white-space:pre; padding-right:20px}
+  .loading{padding:26px; color:var(--faint); font-size:13px}
+  .arch-flow{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:22px}
+  .arch-box{background:var(--teal-soft); border:1px solid var(--border); border-radius:12px; padding:11px 14px; font-size:12.5px; font-weight:700; color:var(--teal)}
+  .arch-box.gold{background:var(--gold-soft); color:var(--gold)}
+  .arch-arrow{color:var(--faint)}
+  .api-table{width:100%; border-collapse:collapse; font-size:12.5px}
+  .api-table th,.api-table td{border-bottom:1px solid var(--border-soft); padding:9px 8px; text-align:left}
+  .api-table th{font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--faint)}
+  .method{font-weight:800; font-size:11px; padding:3px 7px; border-radius:6px; background:var(--teal-soft); color:var(--teal)}
+  .method.post{background:var(--gold-soft); color:var(--gold)}
+  .locked{margin-top:22px; border:1px dashed var(--gold); background:linear-gradient(135deg,var(--gold-soft),transparent); border-radius:16px; padding:20px; display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap}
+  .locked h3{margin:0 0 6px; font-size:16px}
+  .locked p{margin:0; color:var(--muted); font-size:13px; max-width:620px}
+  .note{font-size:12px; color:var(--faint); margin-top:10px}
+  footer{border-top:1px solid var(--border-soft); padding:22px 0 40px; color:var(--faint); font-size:12px}
+  footer .wrap{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
+  .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top"><span class="brand-mark">TL</span><span>Tax Ledger</span></a>
+    <button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark theme">🌙 Dark</button>
+  </div>
+</header>
+
+<div class="wrap" id="top">
+  <section class="hero">
+    <img class="banner" src="./assets/banner.png" alt="Tax-Calculator project banner" />
+    <div class="hero-body">
+      <div>
+        <p class="eyebrow">PUBLIC FRONTEND &nbsp;•&nbsp; PROTECTED BACKEND</p>
+        <h1>Tax-Calculator</h1>
+        <p class="lede">Try the tax rules in your browser, read every public source file, and see exactly what sits behind the access gate.</p>
+      </div>
+      <div class="quick-actions">
+        <button class="btn btn-primary" data-goto="explorer">📂 Frontend Explorer</button>
+        <button class="btn btn-gold" data-goto="backend">🔒 Request Backend Access</button>
+        <a class="btn btn-ghost" href="https://github.com/Mi03cs/Tax-Calculator" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab active" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+    <button class="tab" data-tab="calculator" role="tab" aria-selected="false">Calculator</button>
+    <button class="tab" data-tab="explorer" role="tab" aria-selected="false">Code Explorer</button>
+    <button class="tab" data-tab="backend" role="tab" aria-selected="false">Backend Access</button>
+  </nav>
+</div>
+
+<main class="wrap">
+
+  <!-- OVERVIEW ------------------------------------------------------------- -->
+  <section class="panel active" id="overview" role="tabpanel">
+    <div class="grid-2">
+      <article class="card">
+        <div class="card-head">
+          <h2 class="card-title">README.md</h2>
+          <span class="card-sub">Loaded from the public repository</span>
+        </div>
+        <div class="card-body markdown" id="readmeContent"><div class="loading">Loading README…</div></div>
+      </article>
+      <aside class="card">
+        <div class="card-head"><h2 class="card-title">At a glance</h2></div>
+        <div class="card-body">
+          <div class="fact"><div class="fact-icon">01</div><div><b>Frontend is open</b><small>React 18 + Vite, freely readable and cloneable.</small></div></div>
+          <div class="fact"><div class="fact-icon">02</div><div><b>Backend is private</b><small>FastAPI source lives in Tax-Calculator-backend.</small></div></div>
+          <div class="fact"><div class="fact-icon">03</div><div><b>Email-verified invites</b><small>Your GitHub email is added by hand as a collaborator.</small></div></div>
+          <div class="fact"><div class="fact-icon">04</div><div><b>Rules match the desktop app</b><small>Tax years 2020–2026 with the same slab edges.</small></div></div>
+          <div style="margin-top:16px">
+            <span class="tag">React</span><span class="tag">Vite</span><span class="tag">Tailwind</span>
+            <span class="tag gold">FastAPI</span><span class="tag gold">Python 3.10+</span><span class="tag">GitHub Pages</span>
+          </div>
+          <p class="note">Need numbers right now? The Calculator tab runs locally in your browser and does not call the API.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CALCULATOR ----------------------------------------------------------- -->
+  <section class="panel" id="calculator" role="tabpanel">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Live tax calculator</h2>
+        <span class="card-sub">Runs in your browser · nothing is sent anywhere</span>
+      </div>
+      <div class="card-body">
+        <div class="subtabs" id="calcSubtabs">
+          <button class="subtab active" data-form="salary">Salary</button>
+          <button class="subtab" data-form="business">Business</button>
+          <button class="subtab" data-form="property">Property</button>
+          <button class="subtab" data-form="gst">GST</button>
+          <button class="subtab" data-form="direct">Direct tax</button>
+        </div>
+
+        <form class="calcform active" id="form-salary">
+          <div class="form-grid">
+            <label class="field">Tax year<select id="s-year"><option>2025</option><option>2026</option><option>2023</option><option>2024</option><option>2020</option><option>2021</option><option>2022</option></select></label>
+            <label class="field">Annual salary (PKR)<input id="s-primary" type="number" min="0" step="1" value="1500000" /></label>
+            <label class="field">Other income (PKR)<input id="s-other" type="number" min="0" step="1" value="0" /></label>
+            <label class="field">Zakat (PKR)<input id="s-zakat" type="number" min="0" step="1" value="0" /></label>
+            <label class="field">Donations (PKR)<input id="s-donations" type="number" min="0" step="1" value="0" /></label>
+            <label class="field">Medical allowance (PKR)<input id="s-medical" type="number" min="0" step="1" value="0" /></label>
+            <label class="field">Age<input id="s-age" type="number" min="0" step="1" value="30" /></label>
+          </div>
+          <div class="check-row">
+            <label><input id="s-teacher" type="checkbox" /> Teacher or researcher</label>
+            <label><input id="s-pensioner" type="checkbox" /> Pensioner</label>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate salary tax</button><span class="error" id="s-error"></span></div>
+        </form>
+
+        <form class="calcform" id="form-business">
+          <div class="form-grid">
+            <label class="field">Tax year<select id="b-year"><option>2025</option><option>2026</option><option>2023</option><option>2024</option><option>2020</option><option>2021</option><option>2022</option></select></label>
+            <label class="field">Business income (PKR)<input id="b-primary" type="number" min="0" step="1" value="2500000" /></label>
+            <label class="field">Other income (PKR)<input id="b-other" type="number" min="0" step="1" value="0" /></label>
+            <label class="field">Zakat (PKR)<input id="b-zakat" type="number" min="0" step="1" value="0" /></label>
+            <label class="field">Donations (PKR)<input id="b-donations" type="number" min="0" step="1" value="0" /></label>
+            <label class="field">Medical allowance (PKR)<input id="b-medical" type="number" min="0" step="1" value="0" /></label>
+            <label class="field">Age<input id="b-age" type="number" min="0" step="1" value="30" /></label>
+          </div>
+          <div class="check-row">
+            <label><input id="b-teacher" type="checkbox" /> Teacher or researcher</label>
+            <label><input id="b-pensioner" type="checkbox" /> Pensioner</label>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate business tax</button><span class="error" id="b-error"></span></div>
+        </form>
+
+        <form class="calcform" id="form-property">
+          <div class="form-grid">
+            <label class="field">Fair market value (PKR)<input id="p-fmv" type="number" min="0" step="1" value="30000000" /></label>
+            <label class="field">Sale price (PKR)<input id="p-sale" type="number" min="0" step="1" value="32000000" /></label>
+            <label class="field">Purchase price (PKR)<input id="p-purchase" type="number" min="0" step="1" value="20000000" /></label>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate property tax</button><span class="error" id="p-error"></span></div>
+        </form>
+
+        <form class="calcform" id="form-gst">
+          <div class="form-grid">
+            <label class="field">Net amount (PKR)<input id="g-net" type="number" min="0" step="1" value="10000" /></label>
+            <label class="field">GST rate<select id="g-rate"><option value="0.18">18%</option><option value="0.10">10%</option><option value="0.05">5%</option><option value="0">0%</option></select></label>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate GST</button><span class="error" id="g-error"></span></div>
+        </form>
+
+        <form class="calcform" id="form-direct">
+          <div class="form-grid" style="grid-template-columns:1fr">
+            <label class="field">Components — one per line as <code>Label: amount</code><textarea id="d-components" rows="6" style="width:100%;margin-top:6px;padding:10px 11px;border-radius:10px;border:1px solid var(--border);background:var(--surface3);color:var(--text);font-family:inherit;font-size:14px">Income tax: 45000
+Property tax: 12000</textarea></label>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate direct tax</button><span class="error" id="d-error"></span></div>
+        </form>
+
+        <div class="result" id="calcResult" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPLORER ------------------------------------------------------------- -->
+  <section class="panel" id="explorer" role="tabpanel">
+    <div class="explorer-layout">
+      <aside class="card">
+        <div class="card-head"><h2 class="card-title">Public files</h2><span class="card-sub" id="fileCount"></span></div>
+        <div class="search-wrap"><input id="fileSearch" type="search" placeholder="Search files by name or path…" aria-label="Search files" /></div>
+        <div class="tree" id="fileTree"><div class="loading">Loading repository tree…</div></div>
+      </aside>
+      <article class="card">
+        <div class="viewer-head">
+          <div class="crumb" id="breadcrumb">README.md</div>
+          <button class="btn btn-ghost" id="copyBtn">⧉ Copy Code</button>
+        </div>
+        <div class="viewer-body" id="fileContent"><div class="loading">Loading README.md…</div></div>
+      </article>
+    </div>
+    <p class="note">Files come from the GitHub API and raw.githubusercontent.com. The <code>assets/</code> folder and <code>.gitignore</code> are intentionally hidden here.</p>
+  </section>
+
+  <!-- BACKEND -------------------------------------------------------------- -->
+  <section class="panel" id="backend" role="tabpanel">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Backend Architecture &amp; Source Code (Restricted)</h2>
+        <span class="card-sub">Architecture is public · source is not</span>
+      </div>
+      <div class="card-body">
+        <div class="arch-flow">
+          <span class="arch-box">Browser</span><span class="arch-arrow">→</span>
+          <span class="arch-box">React frontend</span><span class="arch-arrow">→</span>
+          <span class="arch-box gold">FastAPI routes</span><span class="arch-arrow">→</span>
+          <span class="arch-box gold">Pydantic models</span><span class="arch-arrow">→</span>
+          <span class="arch-box gold">Tax engine</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h3 style="margin:0 0 10px;font-size:15px">Private repository layout</h3>
+            <table class="api-table">
+              <tbody>
+                <tr><td><code>app/main.py</code></td><td>FastAPI app and error handlers</td></tr>
+                <tr><td><code>app/api/routes.py</code></td><td>Eight HTTP endpoints</td></tr>
+                <tr><td><code>app/core/config.py</code></td><td>Environment settings</td></tr>
+                <tr><td><code>app/models/schemas.py</code></td><td>Request and response models</td></tr>
+                <tr><td><code>app/services/tax_calculator.py</code></td><td>Slabs and formulas</td></tr>
+                <tr><td><code>app/tests/</code></td><td>pytest suite</td></tr>
+                <tr><td><code>requirements.txt</code></td><td>Python packages</td></tr>
+              </tbody>
+            </table>
+            <p class="note">These names are shown for orientation. The files themselves are private.</p>
+          </div>
+          <div>
+            <h3 style="margin:0 0 10px;font-size:15px">API overview</h3>
+            <table class="api-table">
+              <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
+              <tbody>
+                <tr><td><span class="method">GET</span></td><td><code>/api/health</code></td><td>Health check</td></tr>
+                <tr><td><span class="method">GET</span></td><td><code>/api/tax-years</code></td><td>Supported years</td></tr>
+                <tr><td><span class="method">GET</span></td><td><code>/api/slabs/{year}</code></td><td>Slab table</td></tr>
+                <tr><td><span class="method post">POST</span></td><td><code>/api/calculations/salary</code></td><td>Salary tax</td></tr>
+                <tr><td><span class="method post">POST</span></td><td><code>/api/calculations/business</code></td><td>Business tax</td></tr>
+                <tr><td><span class="method post">POST</span></td><td><code>/api/calculations/property</code></td><td>Property tax</td></tr>
+                <tr><td><span class="method post">POST</span></td><td><code>/api/calculations/gst</code></td><td>GST</td></tr>
+                <tr><td><span class="method post">POST</span></td><td><code>/api/calculations/direct-tax</code></td><td>Direct tax</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="locked">
+          <div>
+            <h3>🔒 Source files are locked</h3>
+            <p>The actual Python code is in <b>Tax-Calculator-backend</b>, which is private. Send an email with your GitHub username and the email linked to your GitHub account. That exact address is added as a collaborator by hand, and then you get access.</p>
+          </div>
+          <a class="btn btn-gold" href="mailto:mudassariftikhar710@gmail.com?subject=Backend%20Access%20Request%20-%20Tax-Calculator&body=Hello%2C%0A%0AI%20would%20like%20to%20request%20access%20to%20the%20private%20backend%20repository%20Tax-Calculator-backend.%0A%0AGitHub%20username%3A%0AGitHub%20email%20(to%20invite)%3A%0AWhat%20I%20plan%20to%20do%3A%0A%0AThanks!">Request Code Access via Email</a>
+        </div>
+        <p class="note">Full instructions: <a href="https://github.com/Mi03cs/Tax-Calculator/blob/main/backend/REQUEST_ACCESS.md">REQUEST_ACCESS.md</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Tax-Calculator · Open frontend, protected backend</span>
+    <span><a href="https://github.com/Mi03cs/Tax-Calculator">Repository</a> · <a href="https://github.com/Mi03cs/Tax-Calculator/releases">Releases</a> · <a href="mailto:mudassariftikhar710@gmail.com">Contact</a></span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/common.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var REPO = "Mi03cs/Tax-Calculator";
+  var BRANCH = "main";
+  var RAW = "https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/";
+  var TREE_API = "https://api.github.com/repos/" + REPO + "/git/trees/" + BRANCH + "?recursive=1";
+  var EMAIL = "mudassariftikhar710@gmail.com";
+
+  var SLABS = {
+    2020:[[0,600000,0],[600001,1200000,.05],[1200001,1800000,.10],[1800001,2500000,.15],[2500001,3500000,.175],[3500001,5000000,.20],[5000001,8000000,.225],[8000001,12000000,.25],[12000001,30000000,.275],[30000001,Infinity,.30]],
+    2021:[[0,600000,0],[600001,1200000,.05],[1200001,1800000,.10],[1800001,2500000,.15],[2500001,3500000,.175],[3500001,5000000,.20],[5000001,8000000,.225],[8000001,12000000,.25],[12000001,30000000,.275],[30000001,Infinity,.30]],
+    2022:[[0,600000,0],[600001,1200000,.05],[1200001,1800000,.10],[1800001,2500000,.15],[2500001,3500000,.175],[3500001,5000000,.20],[5000001,8000000,.225],[8000001,12000000,.25],[12000001,30000000,.275],[30000001,Infinity,.30]],
+    2023:[[0,600000,0],[600001,1200000,.025],[1200001,2400000,.125],[2400001,3600000,.20],[3600001,6000000,.25],[6000001,12000000,.325],[12000001,Infinity,.35]],
+    2024:[[0,600000,0],[600001,1200000,.025],[1200001,2400000,.125],[2400001,3600000,.20],[3600001,6000000,.25],[6000001,12000000,.325],[12000001,Infinity,.35]],
+    2025:[[0,600000,0],[600001,1200000,.05],[1200001,2200000,.15],[2200001,3200000,.25],[3200001,4100000,.30],[4100001,Infinity,.35]],
+    2026:[[0,600000,0],[600001,1200000,.05],[1200001,2200000,.15],[2200001,3200000,.25],[3200001,4100000,.30],[4100001,Infinity,.35]]
+  };
+
+  var FALLBACK_FILES = [
+    "README.md","index.html","docs/PROJECT_NOTES.md",
+    "backend/README.md","backend/API.md","backend/REQUEST_ACCESS.md",
+    "frontend/.env.example","frontend/index.html","frontend/package.json","frontend/package-lock.json",
+    "frontend/postcss.config.js","frontend/tailwind.config.js","frontend/vite.config.js",
+    "frontend/public/favicon.svg","frontend/src/App.jsx","frontend/src/index.css","frontend/src/main.jsx",
+    "frontend/src/components/BreakdownPanel.jsx","frontend/src/components/Button.jsx",
+    "frontend/src/components/CheckboxField.jsx","frontend/src/components/DirectTaxCalculator.jsx",
+    "frontend/src/components/ErrorAlert.jsx","frontend/src/components/Field.jsx",
+    "frontend/src/components/GstCalculator.jsx","frontend/src/components/Header.jsx",
+    "frontend/src/components/IncomeTaxForm.jsx","frontend/src/components/LoadingSpinner.jsx",
+    "frontend/src/components/PropertyCalculator.jsx","frontend/src/components/ResultCard.jsx",
+    "frontend/src/components/SelectField.jsx","frontend/src/components/Sidebar.jsx",
+    "frontend/src/components/SlabTable.jsx","frontend/src/services/api.js",
+    "frontend/src/utils/format.js","frontend/src/utils/report.js","frontend/src/utils/validation.js"
+  ];
+
+  function $(id){ return document.getElementById(id); }
+  function money(n){ return "PKR " + Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function num(n){ return Number(n).toLocaleString("en-US"); }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function label(lo,hi,rate){ return "PKR " + num(lo) + " - " + (isFinite(hi)?num(hi):"Above") + " (" + (rate*100).toFixed(1) + "%)"; }
+
+  /* ---------- theme ---------- */
+  function applyTheme(theme){
+    document.documentElement.setAttribute("data-theme",theme);
+    $("hlDark").disabled = theme === "light";
+    $("hlLight").disabled = theme !== "light";
+    $("themeToggle").textContent = theme === "light" ? "☀️ Light" : "🌙 Dark";
+  }
+  var saved = null;
+  try { saved = localStorage.getItem("taxledger-theme"); } catch (e) {}
+  applyTheme(saved === "light" ? "light" : "dark");
+  $("themeToggle").addEventListener("click",function(){
+    var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    applyTheme(next);
+    try { localStorage.setItem("taxledger-theme",next); } catch (e) {}
+  });
+
+  /* ---------- tabs ---------- */
+  function showTab(name){
+    document.querySelectorAll(".tab").forEach(function(t){
+      var on = t.getAttribute("data-tab") === name;
+      t.classList.toggle("active",on);
+      t.setAttribute("aria-selected",on ? "true":"false");
+    });
+    document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("active",p.id === name); });
+  }
+  document.querySelectorAll(".tab").forEach(function(t){ t.addEventListener("click",function(){ showTab(t.getAttribute("data-tab")); }); });
+  document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click",function(){ showTab(b.getAttribute("data-goto")); window.scrollTo({top:0,behavior:"smooth"}); }); });
+
+  /* ---------- markdown ---------- */
+  function simpleMarkdown(src){
+    var blocks = [], code = [];
+    src = src.replace(/```[\w-]*\n([\s\S]*?)```/g,function(_,c){ code.push(c); return "\u0000CODE"+(code.length-1)+"\u0000"; });
+    var lines = src.split(/\n/), out = [], list = false;
+    function inline(s){
+      return escapeHtml(s)
+        .replace(/`([^`]+)`/g,"<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>")
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g,function(_,t,h){ return '<a href="'+h+'" target="_blank" rel="noopener">'+t+"</a>"; });
+    }
+    lines.forEach(function(line){
+      var h = line.match(/^(#{1,4})\s+(.*)$/);
+      if(h){ if(list){out.push("</ul>");list=false;} out.push("<h"+h[1].length+">"+inline(h[2])+"</h"+h[1].length+">"); return; }
+      if(/^\s*[-*]\s+/.test(line)){ if(!list){out.push("<ul>");list=true;} out.push("<li>"+inline(line.replace(/^\s*[-*]\s+/,""))+"</li>"); return; }
+      if(list){out.push("</ul>");list=false;}
+      if(!line.trim()){ out.push(""); return; }
+      out.push("<p>"+inline(line)+"</p>");
+    });
+    if(list) out.push("</ul>");
+    return out.join("\n").replace(/\u0000CODE(\d+)\u0000/g,function(_,i){ return "<pre><code>"+escapeHtml(code[Number(i)])+"</code></pre>"; });
+  }
+  function renderMarkdown(text){ return window.marked ? marked.parse(text) : simpleMarkdown(text); }
+
+  /* ---------- raw file loading ---------- */
+  var currentRaw = "";
+  function langFor(path){
+    var e = path.split(".").pop().toLowerCase();
+    return ({jsx:"javascript",js:"javascript",json:"json",css:"css",html:"xml",svg:"xml",py:"python",md:"markdown",txt:"plaintext"})[e] || "plaintext";
+  }
+  function renderCode(text,path){
+    var lang = langFor(path);
+    return text.split(/\r?\n/).map(function(line,i){
+      var html = escapeHtml(line);
+      if(window.hljs){ try { html = hljs.highlight(line,{language:lang}).value; } catch(e) {} }
+      return '<div class="code-line"><span class="ln">'+(i+1)+'</span><span class="lc">'+(html || "&nbsp;")+"</span></div>";
+    }).join("");
+  }
+  function loadFile(path,markdownMode){
+    $("breadcrumb").textContent = path;
+    $("fileContent").innerHTML = '<div class="loading">Loading '+escapeHtml(path)+'…</div>';
+    fetch(RAW + path.split("/").map(encodeURIComponent).join("/"))
+      .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.text(); })
+      .then(function(text){
+        currentRaw = text;
+        if(markdownMode || /\.md$/i.test(path)){
+          $("fileContent").innerHTML = '<div class="markdown">'+renderMarkdown(text)+"</div>";
+        } else {
+          $("fileContent").innerHTML = renderCode(text,path);
+        }
+        document.querySelectorAll(".file-btn").forEach(function(b){ b.classList.toggle("selected",b.getAttribute("data-path") === path); });
+      })
+      .catch(function(err){ $("fileContent").innerHTML = '<div class="loading">Could not load '+escapeHtml(path)+' ('+escapeHtml(err.message)+'). Check the repository name and branch.</div>'; });
+  }
+  $("copyBtn").addEventListener("click",function(){
+    var btn = this, done = function(){ var old=btn.textContent; btn.textContent="✓ Copied"; setTimeout(function(){btn.textContent=old;},1500); };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(currentRaw).then(done,fallback); } else { fallback(); }
+    function fallback(){
+      var ta=document.createElement("textarea"); ta.value=currentRaw; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e) { btn.textContent="Copy failed"; setTimeout(function(){btn.textContent="⧉ Copy Code";},1500); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  /* ---------- file tree ---------- */
+  function iconFor(name){
+    var e = name.split(".").pop().toLowerCase();
+    return ({jsx:"⚛️",js:"🟨",json:"📦",css:"🎨",html:"🌐",svg:"🖼️",md:"📝",py:"🐍",txt:"📄",example:"🔧"})[e] || "📄";
+  }
+  function treeHtml(paths,query){
+    var root = {dirs:{},files:[]};
+    paths.forEach(function(p){
+      var parts = p.split("/"), node = root;
+      for(var i=0;i<parts.length-1;i++){ var d=parts[i]; if(!node.dirs[d]) node.dirs[d]={dirs:{},files:[]}; node=node.dirs[d]; }
+      node.files.push(parts[parts.length-1]);
+    });
+    function build(node,prefix,depth){
+      var html = "";
+      Object.keys(node.dirs).sort().forEach(function(name){
+        var next = prefix ? prefix+"/"+name : name;
+        var sub = build(node.dirs[name],next,depth+1);
+        if(query && sub.indexOf("data-path") === -1) return;
+        html += '<details'+(depth===0 || query ? " open":"")+'><summary><span class="caret">▶</span>📁 '+escapeHtml(name)+'</summary><div class="tree-children">'+sub+"</div></details>";
+      });
+      node.files.sort().forEach(function(name){
+        var full = prefix ? prefix+"/"+name : name;
+        if(query && full.toLowerCase().indexOf(query) === -1) return;
+        html += '<button class="file-btn" data-path="'+escapeHtml(full)+'"><span>'+iconFor(name)+'</span><span>'+escapeHtml(name)+'</span><span class="ext">'+escapeHtml(name.split(".").pop().toLowerCase())+"</span></button>";
+      });
+      return html;
+    }
+    return build(root,"",0);
+  }
+  function initTree(paths){
+    $("fileCount").textContent = paths.length + " files";
+    $("fileTree").innerHTML = treeHtml(paths,"");
+    $("fileTree").addEventListener("click",function(e){
+      var btn = e.target.closest(".file-btn");
+      if(!btn) return;
+      showTab("explorer");
+      loadFile(btn.getAttribute("data-path"),false);
+    });
+    $("fileSearch").addEventListener("input",function(){
+      var q = this.value.trim().toLowerCase();
+      $("fileTree").innerHTML = q ? treeHtml(paths,q) : treeHtml(paths,"");
+      if(q && !$("fileTree").textContent.trim()) $("fileTree").innerHTML = '<div class="loading">No files match “'+escapeHtml(q)+'”.</div>';
+    });
+  }
+  fetch(TREE_API)
+    .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(data){
+      var paths = (data.tree || []).filter(function(item){
+        return item.type === "blob" && item.path.indexOf("assets/") !== 0 && item.path !== ".gitignore" && item.path.indexOf(".git/") !== 0;
+      }).map(function(item){ return item.path; });
+      if(!paths.length) throw new Error("empty tree");
+      initTree(paths);
+    })
+    .catch(function(){ initTree(FALLBACK_FILES.slice()); });
+
+  /* ---------- calculator ---------- */
+  function calcIncome(kind,p){
+    var gross = p.primary + p.other;
+    var deductions = p.zakat + p.donations + p.medical;
+    var taxable = Math.max(0,gross-deductions);
+    var senior = p.age >= 75;
+    var pensionerExempt = p.pensioner && p.age >= 70 && p.age <= 74;
+    if(senior) taxable = 0;
+    else if(pensionerExempt){ var source = kind === "salary" ? p.other : p.primary; taxable = Math.max(0,source-deductions); }
+    var before = 0, rows = [];
+    (SLABS[p.year] || SLABS[2025]).forEach(function(s){
+      if(taxable <= s[0]) return;
+      var amount = Math.min(taxable,s[1]) - s[0];
+      var tax = amount * s[2];
+      if(tax > 0){ before += tax; rows.push([label(s[0],s[1],s[2]),money(amount),money(tax)]); }
+    });
+    var rebate = (p.teacher && !senior) ? before * .25 : 0;
+    var after = Math.max(0,before-rebate);
+    var surcharge = (!senior && taxable > 10000000) ? after * (kind === "salary" ? .09 : .10) : 0;
+    var final = after + surcharge;
+    return {
+      metrics:[["Gross income",money(gross)],["Deductions",money(deductions)],["Taxable income",money(taxable)],["Tax before rebate",money(before)],["Rebate",money(rebate)],["Surcharge",money(surcharge)],["Final tax",money(final),true],["Effective rate",(taxable>0?(final/taxable*100).toFixed(2):"0.00")+"%"],["Net take-home",money(taxable-final),true]],
+      rows:rows,
+      note: senior ? "Age 75 or over: fully exempt under these rules." : (pensionerExempt ? "Pensioner aged 70–74: only the other income source is taxed in the salary flow, and only business income in the business flow." : "")
+    };
+  }
+  function showResult(data){
+    var html = '<div class="result-grid">';
+    data.metrics.forEach(function(m){ html += '<div class="metric'+(m[2]?' hl':'')+'"><span>'+escapeHtml(m[0])+'</span><strong>'+escapeHtml(m[1])+"</strong></div>"; });
+    html += "</div>";
+    if(data.rows && data.rows.length){
+      html += '<table class="breakdown"><thead><tr><th>Slab</th><th>Amount in slab</th><th>Tax</th></tr></thead><tbody>';
+      data.rows.forEach(function(r){ html += "<tr><td>"+escapeHtml(r[0])+"</td><td>"+escapeHtml(r[1])+"</td><td>"+escapeHtml(r[2])+"</td></tr>"; });
+      html += "</tbody></table>";
+    }
+    if(data.note) html += '<p class="note">'+escapeHtml(data.note)+"</p>";
+    html += '<p class="note">Estimate only. Confirm filing figures with current FBR notices or a tax adviser.</p>';
+    $("calcResult").innerHTML = html;
+    $("calcResult").hidden = false;
+  }
+  function readNum(id){ var v = $(id).value; if(v === "" || !isFinite(Number(v)) || Number(v) < 0) throw new Error("Enter zero or a positive number in every amount field."); return Number(v); }
+  function bindIncome(prefix,kind){
+    $("form-"+prefix).addEventListener("submit",function(e){
+      e.preventDefault(); $(prefix+"-error").textContent = "";
+      try {
+        var p = {year:Number($(prefix+"-year").value),primary:readNum(prefix+"-primary"),other:readNum(prefix+"-other"),zakat:readNum(prefix+"-zakat"),donations:readNum(prefix+"-donations"),medical:readNum(prefix+"-medical"),age:readNum(prefix+"-age"),teacher:$(prefix+"-teacher").checked,pensioner:$(prefix+"-pensioner").checked};
+        if(!Number.isInteger(p.age)) throw new Error("Age must be a whole number.");
+        showResult(calcIncome(kind,p));
+      } catch(err){ $(prefix+"-error").textContent = err.message; }
+    });
+  }
+  bindIncome("s","salary");
+  bindIncome("b","business");
+
+  $("form-property").addEventListener("submit",function(e){
+    e.preventDefault(); $("p-error").textContent="";
+    try {
+      var fmv=readNum("p-fmv"), sale=readNum("p-sale"), purchase=readNum("p-purchase");
+      var cvt=fmv*.02;
+      var deemed=fmv>25000000 ? fmv*.05*.20 : 0;
+      var gain=Math.max(0,sale-purchase);
+      var cgtRate=gain<=0?0:gain<=50000000?.045:gain<=100000000?.05:.055;
+      var advanceRate=purchase<=5000000?.015:purchase<=10000000?.02:.025;
+      var cgt=gain*cgtRate, advance=purchase*advanceRate, total=cvt+deemed+cgt+advance;
+      showResult({metrics:[["Fair market value",money(fmv)],["Capital value tax (2%)",money(cvt)],["Deemed rental tax",money(deemed)],["Capital gain",money(gain)],["CGT rate",(cgtRate*100).toFixed(1)+"%"],["Capital gains tax",money(cgt)],["Advance tax rate",(advanceRate*100).toFixed(1)+"%"],["Advance tax",money(advance)],["Total tax",money(total),true]],rows:[]});
+    } catch(err){ $("p-error").textContent=err.message; }
+  });
+
+  $("form-gst").addEventListener("submit",function(e){
+    e.preventDefault(); $("g-error").textContent="";
+    try {
+      var net=readNum("g-net"), rate=Number($("g-rate").value), gst=net*rate;
+      showResult({metrics:[["Net amount",money(net)],["GST rate",(rate*100).toFixed(0)+"%"],["GST amount",money(gst)],["Total amount",money(net+gst),true]],rows:[]});
+    } catch(err){ $("g-error").textContent=err.message; }
+  });
+
+  $("form-direct").addEventListener("submit",function(e){
+    e.preventDefault(); $("d-error").textContent="";
+    try {
+      var total=0, rows=[];
+      $("d-components").value.split(/\r?\n/).forEach(function(line){
+        if(!line.trim()) return;
+        var i=line.lastIndexOf(":"), name=i>-1?line.slice(0,i).trim():line.trim(), val=i>-1?Number(line.slice(i+1)):NaN;
+        if(!name || !isFinite(val) || val<0) throw new Error('Use "Label: amount" on each line, with amounts zero or greater.');
+        total+=val; rows.push([name,money(val),""]);
+      });
+      showResult({metrics:[["Components",String(rows.length)],["Direct tax total",money(total),true]],rows:rows});
+    } catch(err){ $("d-error").textContent=err.message; }
+  });
+
+  document.querySelectorAll(".subtab").forEach(function(t){
+    t.addEventListener("click",function(){
+      document.querySelectorAll(".subtab").forEach(function(x){ x.classList.toggle("active",x===t); });
+      document.querySelectorAll(".calcform").forEach(function(f){ f.classList.toggle("active",f.id === "form-"+t.getAttribute("data-form")); });
+      $("calcResult").hidden = true;
+    });
+  });
+
+  /* ---------- initial load ---------- */
+  fetch(RAW+"README.md").then(function(r){ return r.ok ? r.text() : Promise.reject(new Error("HTTP "+r.status)); })
+    .then(function(text){ $("readmeContent").innerHTML = renderMarkdown(text); })
+    .catch(function(err){ $("readmeContent").innerHTML = '<p class="error">README.md could not be loaded ('+escapeHtml(err.message)+').</p>'; });
+})();
+</script>
+</body>
+</html>
